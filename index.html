@@ -3,486 +3,250 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle de Frota Inteligente - EcoFrota Pro</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700&display=swap" rel="stylesheet">
+    <title>EcoFrota Pro - Controle de Frota Inteligente</title>
+    <!-- Incluindo a biblioteca oficial do Supabase via CDN para funcionar direto no HTML -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        @media print {
-            body { background: white; color: black; font-size: 12px; }
-            #auth-section, #ev-form, #btn-exportar, .barra-filtros, #btn-logout, .actions-column, #btn-imprimir, .no-print { display: none !important; }
-            #main-section { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
-            .grid { display: block !important; }
-            .bg-white { border: none !important; box-shadow: none !important; }
-            table { width: 100% !important; border-collapse: collapse !important; }
-            th, td { border-bottom: 1px solid #cbd5e1 !important; padding: 8px !important; }
-            #print-header { display: block !important; }
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --background: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        p.subtitle {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+        .form-group {
+            text-align: left;
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: var(--primary-dark);
+        }
+        .switch-mode {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        .switch-mode a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .switch-mode a:hover {
+            text-decoration: underline;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .message.success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .message.error {
+            background-color: #fee2e2;
+            color: #991b1b;
         }
     </style>
 </head>
-<body class="bg-[#f8fafc] text-slate-800 min-h-screen antialiased">
+<body>
 
-    <!-- TÍTULO DE IMPRESSÃO (Visível apenas no PDF/Papel) -->
-    <div id="print-header" class="hidden mb-6 p-4 border-b border-slate-300 text-center">
-        <h1 class="text-2xl font-bold text-slate-900">Relatório Consolidado de Abastecimentos e Frota</h1>
-        <p class="text-sm text-slate-500 mt-1">Gerado automaticamente pelo sistema de gerenciamento de frota</p>
-        <p id="print-date" class="text-xs text-slate-400 mt-2"></p>
+<div class="container">
+    <div class="logo">⚡ EcoFrota Pro</div>
+    <h1 id="form-title">Entre com suas credenciais</h1>
+    <p class="subtitle" id="form-subtitle">Gerencie seus veículos e otimize gastos em um único ecossistema inteligente.</p>
+
+    <form id="auth-form">
+        <div class="form-group">
+            <label for="email">Endereço de E-mail</label>
+            <input type="email" id="email" required placeholder="seu@email.com">
+        </div>
+        <div class="form-group">
+            <label for="password">Sua Senha</label>
+            <input type="password" id="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" id="btn-submit">Entrar na Plataforma</button>
+    </form>
+
+    <div id="msg-box" class="message"></div>
+
+    <div class="switch-mode" id="toggle-container">
+        Ainda não tem acesso? <a href="#" id="link-switch">Cadastre-se</a>
     </div>
+</div>
 
-    <!-- TELA DE LOGIN / CADASTRO -->
-    <div id="auth-section" class="min-h-screen flex flex-col md:flex-row bg-white">
-        <div class="flex-1 flex flex-col justify-center px-6 py-12 sm:px-12 lg:flex-none lg:px-20 xl:px-24">
-            <div class="mx-auto w-full max-w-sm lg:w-96">
-                <div class="flex items-center gap-2.5 mb-8">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white text-xl shadow-lg shadow-emerald-500/20">⚡</div>
-                    <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">EcoFrota Pro</span>
-                </div>
-                <div>
-                    <h2 id="auth-title" class="text-3xl font-extrabold tracking-tight text-slate-900">Bom ver você de novo!</h2>
-                    <p id="auth-subtitle" class="mt-2 text-sm text-slate-500">Entre com seu e-mail para sincronizar seus veículos.</p>
-                </div>
-                <div class="mt-8">
-                    <form id="auth-form" class="space-y-5">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Endereço de E-mail</label>
-                            <input type="email" id="auth-email" required placeholder="nome@exemplo.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
-                        </div>
-                        <div id="password-container">
-                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Sua Senha</label>
-                            <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
-                        </div>
-                        <button type="submit" id="btn-auth" class="w-full mt-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl shadow-md cursor-pointer transition-colors">Entrar na Plataforma</button>
-                    </form>
-                    <div class="mt-6 text-center border-t border-slate-100 pt-6">
-                        <button type="button" id="btn-toggle-auth" class="text-sm font-medium text-slate-500 hover:text-emerald-600 transition-colors cursor-pointer">
-                            Ainda não tem acesso? <span id="toggle-text" class="text-emerald-600 underline font-semibold">Cadastre-se</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="hidden md:flex flex-1 relative bg-slate-900 overflow-hidden items-center justify-center">
-            <div class="absolute inset-0 bg-gradient-to-br from-emerald-600/30 to-slate-950/90 z-10"></div>
-            <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=1200" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay filter grayscale-[20%]">
-            <div class="relative z-20 max-w-md text-center px-6">
-                <h3 class="text-3xl font-bold text-white tracking-tight mb-2">Máxima eficiência em cada quilômetro.</h3>
-                <p class="text-slate-300 text-sm">Controle gastos, acompanhe médias e gerencie múltiplos combustíveis em um único ecossistema inteligente.</p>
-            </div>
-        </div>
-    </div>
+<script>
+    // IMPORTANTE: Substitua com as credenciais do seu painel do Supabase
+    // Como você está usando a Vercel, o ideal é injetar essas variáveis do ambiente,
+    // ou se for um arquivo HTML estático puro, você pode colá-las diretamente aqui temporariamente.
+    const SUPABASE_URL = window.env?.SUPABASE_URL || "SUA_SUPABASE_URL_AQUI";
+    const SUPABASE_ANON_KEY = window.env?.SUPABASE_ANON_KEY || "SUA_SUPABASE_ANON_KEY_AQUI";
 
-    <!-- PAINEL PRINCIPAL -->
-    <div id="main-section" class="max-w-6xl mx-auto p-4 md:p-6 hidden">
-        <header class="flex flex-col sm:flex-row justify-between items-center mb-6 bg-white px-5 py-4 rounded-2xl shadow-xs border border-slate-100 gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white text-sm">⚡</div>
-                <h1 class="text-xl font-bold text-slate-900 tracking-tight">Painel de Controle de Frota</h1>
-            </div>
-            <div class="flex items-center gap-4">
-                <span id="user-display" class="text-sm text-slate-500 font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100"></span>
-                <button id="btn-logout" class="text-xs bg-red-50 text-red-600 font-semibold px-4 py-2 rounded-xl cursor-pointer hover:bg-red-100 transition-colors">Sair</button>
-            </div>
-        </header>
+    let supabaseClient = null;
+    
+    // Inicializa o cliente se as chaves forem fornecidas
+    if (SUPABASE_URL !== "SUA_SUPABASE_URL_AQUI" && SUPABASE_ANON_KEY !== "SUA_SUPABASE_ANON_KEY_AQUI") {
+        supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
 
-        <!-- BARRA DE FILTROS -->
-        <div class="barra-filtros flex flex-wrap items-center justify-between gap-4 mb-6 bg-white p-4 rounded-2xl shadow-xs border border-slate-100">
-            <div class="flex flex-wrap items-center gap-4">
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Período:</span>
-                    <select id="filtro-mes" class="px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 text-sm focus:outline-none">
-                        <option value="todos">📅 Todo o Histórico</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Veículo:</span>
-                    <select id="filtro-veiculo" class="px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 text-sm focus:outline-none">
-                        <option value="todos">Todos os Veículos</option>
-                        <option value="Carro">🚗 Carros</option>
-                        <option value="Moto">🏍️ Motos</option>
-                    </select>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <button id="btn-imprimir" class="bg-emerald-600 text-white text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer hover:bg-emerald-700 transition-colors flex items-center gap-1.5"> 🖨️ Imprimir / Salvar PDF </button>
-                <button id="btn-exportar" class="bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer hover:bg-slate-800 transition-colors"> 📥 CSV (Excel) </button>
-            </div>
-        </div>
+    // Controle de estado da tela (Login ou Cadastro)
+    let isLoginMode = true;
 
-        <!-- INDICADORES RESUMIDOS -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-100">
-                <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Investimento do Filtro</p>
-                <p id="card-gasto-total" class="text-2xl font-bold text-slate-900 mt-1">R$ 0,00</p>
-            </div>
-            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-100">
-                <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Volume Abastecido</p>
-                <p id="card-volume-total" class="text-2xl font-bold text-slate-900 mt-1">0,00</p>
-            </div>
-            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-100">
-                <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Média Elétrica</p>
-                <p id="card-eficiencia-elec" class="text-2xl font-bold text-emerald-600 mt-1">---</p>
-            </div>
-            <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-100">
-                <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Média Combustão</p>
-                <p id="card-eficiencia-comb" class="text-2xl font-bold text-amber-600 mt-1">---</p>
-            </div>
-        </div>
+    const formTitle = document.getElementById('form-title');
+    const btnSubmit = document.getElementById('btn-submit');
+    const linkSwitch = document.getElementById('link-switch');
+    const toggleContainer = document.getElementById('toggle-container');
+    const authForm = document.getElementById('auth-form');
+    const msgBox = document.getElementById('msg-box');
 
-        <!-- CONTEÚDO PRINCIPAL (FORMULÁRIO E TABELA) -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-            <!-- FORMULÁRIO DE CADASTRO -->
-            <div id="ev-form" class="bg-white p-6 rounded-2xl shadow-xs border border-slate-100 lg:col-span-1">
-                <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <span>📝</span> Registrar Abastecimento
-                </h2>
-                <form id="form-registro" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Veículo</label>
-                        <select id="reg-veiculo" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white">
-                            <option value="">Selecione um veículo...</option>
-                            <option value="Carro">🚗 Carro</option>
-                            <option value="Moto">🏍️ Moto</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Tipo de Propulsão</label>
-                        <select id="reg-tipo" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white">
-                            <option value="Combustão">⛽ Combustão (Fóssil/Flex)</option>
-                            <option value="Elétrico">⚡ Elétrico (EV)</option>
-                        </select>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">KM Atual</label>
-                            <input type="number" id="reg-km" required min="0" placeholder="Ex: 45000" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label id="label-volume" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Qtd (L ou kWh)</label>
-                            <input type="number" id="reg-volume" required step="0.01" min="0.01" placeholder="Ex: 45.5" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Valor Total Investido</label>
-                        <div class="relative">
-                            <span class="absolute left-3.5 top-3 text-sm text-slate-400 font-medium">R$</span>
-                            <input type="number" id="reg-valor" required step="0.01" min="0" placeholder="0,00" class="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Data do Evento</label>
-                        <input type="date" id="reg-data" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
-                    </div>
-                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer mt-2">
-                        Salvar no Histórico
-                    </button>
-                </form>
-            </div>
+    // Alternar entre modo Login e Cadastro
+    linkSwitch.addEventListener('click', (e) => {
+        e.preventDefault();
+        isLoginMode = !isLoginMode;
+        msgBox.style.display = 'none';
 
-            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-100 lg:col-span-2 overflow-hidden">
-                <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <span>📊</span> Histórico de Abastecimentos e Cargas
-                </h2>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                                <th class="py-3 px-4">Data</th>
-                                <th class="py-3 px-4">Veículo</th>
-                                <th class="py-3 px-4">Tipo</th>
-                                <th class="py-3 px-4">KM Atual</th>
-                                <th class="py-3 px-4">Qtd.</th>
-                                <th class="py-3 px-4">Custo Total</th>
-                                <th class="py-3 px-4 text-right actions-column">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabela-logs" class="text-sm divide-y divide-slate-100 text-slate-700">
-                            <tr id="linha-vazia">
-                                <td colspan="7" class="py-8 text-center text-slate-400 italic">Nenhum registro encontrado.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+        if (isLoginMode) {
+            formTitle.innerText = "Entre com suas credenciais";
+            btnSubmit.innerText = "Entrar na Plataforma";
+            toggleContainer.innerHTML = 'Ainda não tem acesso? <a href="#" id="link-switch">Cadastre-se</a>';
+        } else {
+            formTitle.innerText = "Crie sua conta corporativa";
+            btnSubmit.innerText = "Finalizar Cadastro";
+            toggleContainer.innerHTML = 'Já possui uma conta? <a href="#" id="link-switch">Faça Login</a>';
+        }
+        
+        // Readiciona o evento ao novo link gerado dinamicamente
+        document.getElementById('link-switch').addEventListener('click', arguments.callee);
+    });
 
-    <!-- SDK Oficial do Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    // Envio do formulário (Integração com Supabase)
+    authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
 
-    <script>
-        const SUPABASE_URL = window.env?.SUPABASE_URL || "COLOQUE_SUA_URL_AQUI_PARA_TESTE_LOCAL";
-        const SUPABASE_KEY = window.env?.SUPABASE_KEY || "COLOQUE_SUA_KEY_AQUI_PARA_TESTE_LOCAL";
-
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        let usuarioLogado = null;
-        let abastecimentos = [];
-        let modoAuth = 'login';
-
-        const authSection = document.getElementById('auth-section');
-        const mainSection = document.getElementById('main-section');
-        const authForm = document.getElementById('auth-form');
-        const authTitle = document.getElementById('auth-title');
-        const authSubtitle = document.getElementById('auth-subtitle');
-        const btnAuth = document.getElementById('btn-auth');
-        const btnToggleAuth = document.getElementById('btn-toggle-auth');
-        const toggleText = document.getElementById('toggle-text');
-        const userDisplay = document.getElementById('user-display');
-        const btnLogout = document.getElementById('btn-logout');
-        const formRegistro = document.getElementById('form-registro');
-        const tabelaLogs = document.getElementById('tabela-logs');
-        const filtroMes = document.getElementById('filtro-mes');
-        const filtroVeiculo = document.getElementById('filtro-veiculo');
-
-        const cardGastoTotal = document.getElementById('card-gasto-total');
-        const cardVolumeTotal = document.getElementById('card-volume-total');
-        const cardEficienciaElec = document.getElementById('card-eficiencia-elec');
-        const cardEficienciaComb = document.getElementById('card-eficiencia-comb');
-
-        async function checarSessao() {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (session) {
-                usuarioLogado = session.user;
-                authSection.classList.add('hidden');
-                mainSection.classList.remove('hidden');
-                userDisplay.innerText = "👤 " + usuarioLogado.email;
-                await carregarDadosDoSupabase();
-            } else {
-                usuarioLogado = null;
-                authSection.classList.remove('hidden');
-                mainSection.classList.add('hidden');
-            }
+        // Validação caso não tenha colocado as chaves do Supabase ainda
+        if (!supabaseClient) {
+            showMsg("Por favor, configure suas credenciais do Supabase no código (SUPABASE_URL e SUPABASE_ANON_KEY) para ativar o funcionamento.", "error");
+            return;
         }
 
-        // Monitora mudanças de estado de login globais do Supabase
-        supabaseClient.auth.onAuthStateChange((_event, session) => {
-            if (session) {
-                checarSessao();
-            } else {
-                usuarioLogado = null;
-                authSection.classList.remove('hidden');
-                mainSection.classList.add('hidden');
-            }
-        });
+        msgBox.style.display = 'none';
 
-        btnToggleAuth.addEventListener('click', (e) => {
-            e.preventDefault();
-            modoAuth = modoAuth === 'login' ? 'cadastro' : 'login';
-            if (modoAuth === 'cadastro') {
-                authTitle.innerText = 'Crie sua conta!';
-                authSubtitle.innerText = 'Defina um e-mail e uma senha de acesso.';
-                btnAuth.innerText = 'Cadastrar Novo Usuário';
-                toggleText.innerText = 'Já quer entrar? Faça Login';
-            } else {
-                authTitle.innerText = 'Bom ver você de novo!';
-                authSubtitle.innerText = 'Entre com seu e-mail para sincronizar sua frota.';
-                btnAuth.innerText = 'Entrar na Plataforma';
-                toggleText.innerText = 'Cadastre-se';
-            }
-        });
-
-        authForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            
-            if (!email || !password) {
-                alert("Por favor, preencha todos os campos.");
-                return;
-            }
-
-            btnAuth.disabled = true;
-            btnAuth.innerText = "Processando...";
-
-            try {
-                if (modoAuth === 'cadastro') {
-                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
-                    if (error) throw error;
-                    if (data?.user && data?.session === null) {
-                        alert("Cadastro realizado! Verifique sua caixa de entrada para confirmar o e-mail (se configurado no Supabase).");
-                    } else {
-                        alert("Conta criada com sucesso!");
-                    }
-                } else {
-                    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-                    if (error) throw error;
-                }
-                authForm.reset();
-            } catch (err) {
-                alert("Erro na autenticação: " + err.message);
-            } finally {
-                btnAuth.disabled = false;
-                btnAuth.innerText = modoAuth === 'login' ? 'Entrar na Plataforma' : 'Cadastrar Novo Usuário';
-                checarSessao();
-            }
-        });
-
-        btnLogout.addEventListener('click', async () => {
-            await supabaseClient.auth.signOut();
-        });
-
-        async function carregarDadosDoSupabase() {
-            try {
-                const { data, error } = await supabaseClient
-                    .from('abastecimentos')
-                    .select('*')
-                    .eq('user_email', usuarioLogado.email)
-                    .order('data', { ascending: true });
-
-                if (error) throw error;
-                abastecimentos = data || [];
-                atualizarFiltrosPeriodo();
-                renderizarPainel();
-            } catch (err) {
-                console.error("Erro Supabase Fetch:", err.message);
-            }
-        }
-
-        formRegistro.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const novoRegistro = {
-                user_email: usuarioLogado.email,
-                veiculo: document.getElementById('reg-veiculo').value,
-                tipo: document.getElementById('reg-tipo').value,
-                km: parseFloat(document.getElementById('reg-km').value),
-                volume: parseFloat(document.getElementById('reg-volume').value),
-                valor: parseFloat(document.getElementById('reg-valor').value),
-                data: document.getElementById('reg-data').value
-            };
-
-            try {
-                const { error } = await supabaseClient.from('abastecimentos').insert([novoRegistro]);
-                if (error) throw error;
-                formRegistro.reset();
-                await carregarDadosDoSupabase();
-            } catch (err) {
-                alert("Erro ao gravar dados no Supabase.");
-            }
-        });
-
-        async function deletarRegistro(id) {
-            if (confirm('Deseja remover permanentemente este registro do banco?')) {
-                try {
-                    const { error } = await supabaseClient.from('abastecimentos').delete().eq('id', id);
-                    if (error) throw error;
-                    await carregarDadosDoSupabase();
-                } catch (err) {
-                    alert("Não foi possível excluir o registro.");
-                }
-            }
-        }
-
-        function atualizarFiltrosPeriodo() {
-            const mesesUnicos = new Set();
-            abastecimentos.forEach(log => {
-                if (log.data) {
-                    const parts = log.data.split('-');
-                    mesesUnicos.add(parts[1] + "/" + parts[0]);
-                }
-            });
-            const valorSelecionado = filtroMes.value;
-            filtroMes.innerHTML = '<option value="todos">📅 Todo o Histórico</option>';
-            Array.from(mesesUnicos).sort().forEach(p => {
-                const opt = document.createElement('option');
-                opt.value = p; opt.innerText = p;
-                filtroMes.appendChild(opt);
-            });
-            filtroMes.value = valorSelecionado in mesesUnicos ? valorSelecionado : 'todos';
-        }
-
-        function calcularMediasEficiencia(logsFiltrados) {
-            let totalKMElec = 0, totalKWh = 0;
-            let totalKMComb = 0, totalLitros = 0;
-
-            logsFiltrados.forEach(logAtual => {
-                const historico = abastecimentos.filter(l => l.veiculo === logAtual.veiculo && new Date(l.data) <= new Date(logAtual.data) && l.id !== logAtual.id);
-                if (historico.length > 0) {
-                    const logAnterior = historico[historico.length - 1];
-                    const deltaKM = parseFloat(logAtual.km) - parseFloat(logAnterior.km);
-
-                    if (deltaKM > 0) {
-                        if (logAtual.tipo === 'Elétrico') {
-                            totalKMElec += deltaKM;
-                            totalKWh += parseFloat(logAtual.volume);
-                        } else {
-                            totalKMComb += deltaKM;
-                            totalLitros += parseFloat(logAtual.volume);
-                        }
-                    }
-                }
+        if (isLoginMode) {
+            // Fluxo de LOGIN
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password,
             });
 
-            cardEficienciaElec.innerText = totalKWh > 0 ? (totalKMElec / totalKWh).toFixed(2) + " km/kWh" : '---';
-            cardEficienciaComb.innerText = totalLitros > 0 ? (totalKMComb / totalLitros).toFixed(2) + " km/L" : '---';
-        }
-
-        function renderizarPainel() {
-            const mesSel = filtroMes.value;
-            const veiculoSel = filtroVeiculo.value;
-            let filtrados = [...abastecimentos];
-
-            if (mesSel !== 'todos') {
-                filtrados = filtrados.filter(l => {
-                    const parts = l.data.split('-');
-                    return (parts[1] + "/" + parts[0]) === mesSel;
-                });
-            }
-            if (veiculoSel !== 'todos') {
-                filtrados = filtrados.filter(l => l.veiculo === veiculoSel);
-            }
-
-            let gasto = 0, volume = 0;
-            tabelaLogs.innerHTML = '';
-
-            if (filtrados.length === 0) {
-                tabelaLogs.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 italic">Nenhum registro encontrado.</td></tr>';
+            if (error) {
+                showMsg("Erro ao entrar: " + error.message, "error");
             } else {
-                filtrados.forEach(log => {
-                    gasto += parseFloat(log.valor);
-                    volume += parseFloat(log.volume);
-                    const dt = new Date(log.data + 'T00:00:00').toLocaleDateString('pt-BR');
-                    
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-slate-50 transition-colors';
-                    tr.innerHTML = `
-                        <td class="py-3.5 px-4 font-medium">` + dt + `</td>
-                        <td class="py-3.5 px-4">` + (log.veiculo === 'Carro' ? '🚗 Carro' : '🏍️ Moto') + `</td>
-                        <td class="py-3.5 px-4"><span class="px-2 py-1 text-xs font-semibold rounded-full ` + (log.tipo === 'Elétrico' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700') + `">` + log.tipo + `</span></td>
-                        <td class="py-3.5 px-4 font-mono">` + parseInt(log.km).toLocaleString('pt-BR') + ` KM</td>
-                        <td class="py-3.5 px-4 font-mono">` + parseFloat(log.volume).toFixed(2) + ` ` + (log.tipo === 'Elétrico' ? 'kWh' : 'L') + `</td>
-                        <td class="py-3.5 px-4 font-semibold text-slate-900">R$ ` + parseFloat(log.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + `</td>
-                        <td class="py-3.5 px-4 text-right actions-column"><button onclick="deletarRegistro('` + log.id + `')" class="text-red-500 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg text-xs cursor-pointer">Excluir</button></td>
-                    `;
-                    tabelaLogs.appendChild(tr);
-                });
+                showMsg("Login realizado com sucesso! Redirecionando...", "success");
+                // Aqui você pode redirecionar para a página interna da sua frota:
+                // window.location.href = "/dashboard.html";
             }
+        } else {
+            // Fluxo de CADASTRO (Ação do botão "Cadastre-se")
+            const { data, error } = await supabaseClient.auth.signUp({
+                email: email,
+                password: password,
+            });
 
-            cardGastoTotal.innerText = "R$ " + gasto.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-            cardVolumeTotal.innerText = volume.toFixed(2);
-            calcularMediasEficiencia(filtrados);
+            if (error) {
+                showMsg("Erro ao cadastrar: " + error.message, "error");
+            } else {
+                showMsg("Cadastro realizado! Verifique sua caixa de entrada de e-mail para confirmar.", "success");
+            }
         }
+    });
 
-        filtroMes.addEventListener('change', renderizarPainel);
-        filtroVeiculo.addEventListener('change', renderizarPainel);
-        document.getElementById('btn-imprimir').addEventListener('click', () => window.print());
-        document.getElementById('btn-exportar').addEventListener('click', () => {
-            if(!abastecimentos.length) return alert('Sem dados.');
-            let csv = "data:text/csv;charset=utf-8,Data,Veiculo,Tipo,KM,Volume,Valor
-";
-            abastecimentos.forEach(l => csv += l.data + "," + l.veiculo + "," + l.tipo + "," + l.km + "," + l.volume + "," + l.valor + "
-");
-            const link = document.createElement("a");
-            link.setAttribute("href", encodeURI(csv));
-            link.setAttribute("download", "Relatorio_Frota.csv");
-            document.body.appendChild(link); link.click(); document.body.removeChild(link);
-        });
+    function showMsg(text, type) {
+        msgBox.innerText = text;
+        msgBox.className = "message " + type;
+        msgBox.style.display = "block";
+    }
+</script>
 
-        window.onload = checarSessao;
-        window.deletarRegistro = deletarRegistro;
-    </script>
 </body>
 </html>
