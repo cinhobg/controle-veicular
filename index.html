@@ -6,6 +6,8 @@
     <title>Controle de Frota Inteligente - EcoFrota Pro</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SDK Oficial do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -210,22 +212,22 @@
         </div>
     </div>
 
-    <!-- SDK Oficial do Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
     <script>
-        // --- CONFIGURAÇÃO SECO DO SUPABASE VIA VARIÁVEIS DE AMBIENTE ---
-        const SUPABASE_URL = window.env?.SUPABASE_URL || "COLOQUE_SUA_URL_AQUI_PARA_TESTE_LOCAL";
-        const SUPABASE_KEY = window.env?.SUPABASE_KEY || "COLOQUE_SUA_KEY_AQUI_PARA_TESTE_LOCAL";
+        // --- CHAVES DO SUPABASE (Vercel ou fallback local) ---
+        const SUPABASE_URL = window.env?.SUPABASE_URL || "COLOQUE_SUA_URL_AQUI";
+        const SUPABASE_KEY = window.env?.SUPABASE_KEY || "COLOQUE_SUA_KEY_AQUI";
 
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let supabaseClient = null;
+        if (typeof supabase !== 'undefined' && SUPABASE_URL && SUPABASE_KEY && !SUPABASE_URL.includes("COLOQUE_SUA_URL")) {
+            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
 
         // --- ESTADO GLOBAL ---
         let usuarioLogado = JSON.parse(localStorage.getItem('ecoFrota_user')) || null;
         let abastecimentos = [];
         let modoAuth = 'login';
 
-        // --- ELEMENTOS DO DOM ---
+        // --- SELETORES DO DOM ---
         const authSection = document.getElementById('auth-section');
         const mainSection = document.getElementById('main-section');
         const authForm = document.getElementById('auth-form');
@@ -246,7 +248,29 @@
         const cardEficienciaElec = document.getElementById('card-eficiencia-elec');
         const cardEficienciaComb = document.getElementById('card-eficiencia-comb');
 
-        // --- GERENCIAMENTO DE CONTROLADORES DE TELA E ACESSOS ---
+        // --- EVENTO DO BOTÃO ALTERNAR (LOGIN / CADASTRO) ---
+        if (btnToggleAuth) {
+            btnToggleAuth.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                modoAuth = (modoAuth === 'login') ? 'cadastro' : 'login';
+                
+                if (modoAuth === 'cadastro') {
+                    if (authTitle) authTitle.innerText = 'Crie sua conta!';
+                    if (authSubtitle) authSubtitle.innerText = 'Utilize o e-mail de sua preferência.';
+                    if (btnAuth) btnAuth.innerText = 'Acessar com Novo E-mail';
+                    if (toggleText) toggleText.innerText = 'Já quer entrar? Faça Login';
+                } else {
+                    if (authTitle) authTitle.innerText = 'Bom ver você de novo!';
+                    if (authSubtitle) authSubtitle.innerText = 'Entre com seu e-mail para sincronizar sua frota.';
+                    if (btnAuth) btnAuth.innerText = 'Entrar na Plataforma';
+                    if (toggleText) toggleText.innerText = 'Cadastre-se';
+                }
+            });
+        }
+
+        // --- FLUXO DE LOGIN/CADASTRO ---
         async function checarSessao() {
             if (usuarioLogado) {
                 authSection.classList.add('hidden');
@@ -258,21 +282,6 @@
                 mainSection.classList.add('hidden');
             }
         }
-
-        btnToggleAuth.addEventListener('click', () => {
-            modoAuth = modoAuth === 'login' ? 'cadastro' : 'login';
-            if (modoAuth === 'cadastro') {
-                authTitle.innerText = 'Crie sua conta!';
-                authSubtitle.innerText = 'Utilize o e-mail de sua preferência.';
-                btnAuth.innerText = 'Acessar com Novo E-mail';
-                toggleText.innerText = 'Já quer entrar? Faça Login';
-            } else {
-                authTitle.innerText = 'Bom ver você de novo!';
-                authSubtitle.innerText = 'Entre com seu e-mail para sincronizar sua frota.';
-                btnAuth.innerText = 'Entrar na Plataforma';
-                toggleText.innerText = 'Cadastre-se';
-            }
-        });
 
         authForm.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -293,8 +302,12 @@
             checarSessao();
         });
 
-        // --- CONEXÃO COM O BANCO DE DADOS (SUPABASE API) ---
+        // --- CARREGAR DADOS ---
         async function carregarDadosDoSupabase() {
+            if (!supabaseClient) {
+                console.warn("Supabase não inicializado. Insira chaves válidas.");
+                return;
+            }
             try {
                 const { data, error } = await supabaseClient
                     .from('abastecimentos')
@@ -323,6 +336,14 @@
                 data: document.getElementById('reg-data').value
             };
 
+            if (!supabaseClient) {
+                alert("Supabase não configurado. Registro salvo apenas em memória.");
+                abastecimentos.push(novoRegistro);
+                renderizarPainel();
+                formRegistro.reset();
+                return;
+            }
+
             try {
                 const { error } = await supabaseClient.from('abastecimentos').insert([novoRegistro]);
                 if (error) throw error;
@@ -334,7 +355,12 @@
         });
 
         async function deletarRegistro(id) {
-            if (confirm('Deseja remover permanentemente este registro do banco?')) {
+            if (confirm('Deseja remover permanentemente este registro?')) {
+                if (!supabaseClient) {
+                    abastecimentos = abastecimentos.filter(l => l.id !== id);
+                    renderizarPainel();
+                    return;
+                }
                 try {
                     const { error } = await supabaseClient.from('abastecimentos').delete().eq('id', id);
                     if (error) throw error;
@@ -345,7 +371,6 @@
             }
         }
 
-        // --- OPERAÇÕES MATEMÁTICAS E FILTROS ---
         function atualizarFiltrosPeriodo() {
             const mesesUnicos = new Set();
             abastecimentos.forEach(log => {
