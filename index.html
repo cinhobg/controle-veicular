@@ -6,8 +6,6 @@
     <title>Controle de Frota Inteligente - EcoFrota Pro</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SDK Oficial do Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,7 +51,7 @@
                             <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Endereço de E-mail</label>
                             <input type="email" id="auth-email" required placeholder="nome@exemplo.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
                         </div>
-                        <div>
+                        <div id="password-container">
                             <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Sua Senha (Opcional)</label>
                             <input type="password" id="auth-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
                         </div>
@@ -212,22 +210,19 @@
         </div>
     </div>
 
+    <!-- SDK Oficial do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <script>
-        // --- CHAVES DO SUPABASE (Vercel ou fallback local) ---
-        const SUPABASE_URL = window.env?.SUPABASE_URL || "COLOQUE_SUA_URL_AQUI";
-        const SUPABASE_KEY = window.env?.SUPABASE_KEY || "COLOQUE_SUA_KEY_AQUI";
+        const SUPABASE_URL = window.env?.SUPABASE_URL || "COLOQUE_SUA_URL_AQUI_PARA_TESTE_LOCAL";
+        const SUPABASE_KEY = window.env?.SUPABASE_KEY || "COLOQUE_SUA_KEY_AQUI_PARA_TESTE_LOCAL";
 
-        let supabaseClient = null;
-        if (typeof supabase !== 'undefined' && SUPABASE_URL && SUPABASE_KEY && !SUPABASE_URL.includes("COLOQUE_SUA_URL")) {
-            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        }
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // --- ESTADO GLOBAL ---
         let usuarioLogado = JSON.parse(localStorage.getItem('ecoFrota_user')) || null;
         let abastecimentos = [];
         let modoAuth = 'login';
 
-        // --- SELETORES DO DOM ---
         const authSection = document.getElementById('auth-section');
         const mainSection = document.getElementById('main-section');
         const authForm = document.getElementById('auth-form');
@@ -242,46 +237,42 @@
         const tabelaLogs = document.getElementById('tabela-logs');
         const filtroMes = document.getElementById('filtro-mes');
         const filtroVeiculo = document.getElementById('filtro-veiculo');
+        const passwordContainer = document.getElementById('password-container');
 
         const cardGastoTotal = document.getElementById('card-gasto-total');
         const cardVolumeTotal = document.getElementById('card-volume-total');
         const cardEficienciaElec = document.getElementById('card-eficiencia-elec');
         const cardEficienciaComb = document.getElementById('card-eficiencia-comb');
 
-        // --- EVENTO DO BOTÃO ALTERNAR (LOGIN / CADASTRO) ---
-        if (btnToggleAuth) {
-            btnToggleAuth.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                
-                modoAuth = (modoAuth === 'login') ? 'cadastro' : 'login';
-                
-                if (modoAuth === 'cadastro') {
-                    if (authTitle) authTitle.innerText = 'Crie sua conta!';
-                    if (authSubtitle) authSubtitle.innerText = 'Utilize o e-mail de sua preferência.';
-                    if (btnAuth) btnAuth.innerText = 'Acessar com Novo E-mail';
-                    if (toggleText) toggleText.innerText = 'Já quer entrar? Faça Login';
-                } else {
-                    if (authTitle) authTitle.innerText = 'Bom ver você de novo!';
-                    if (authSubtitle) authSubtitle.innerText = 'Entre com seu e-mail para sincronizar sua frota.';
-                    if (btnAuth) btnAuth.innerText = 'Entrar na Plataforma';
-                    if (toggleText) toggleText.innerText = 'Cadastre-se';
-                }
-            });
-        }
-
-        // --- FLUXO DE LOGIN/CADASTRO ---
         async function checarSessao() {
             if (usuarioLogado) {
                 authSection.classList.add('hidden');
                 mainSection.classList.remove('hidden');
-                userDisplay.innerText = `👤 ${usuarioLogado.email}`;
+                userDisplay.innerText = "👤 " + usuarioLogado.email;
                 await carregarDadosDoSupabase();
             } else {
                 authSection.classList.remove('hidden');
                 mainSection.classList.add('hidden');
             }
         }
+
+        btnToggleAuth.addEventListener('click', (e) => {
+            e.preventDefault();
+            modoAuth = modoAuth === 'login' ? 'cadastro' : 'login';
+            if (modoAuth === 'cadastro') {
+                authTitle.innerText = 'Crie sua conta!';
+                authSubtitle.innerText = 'Utilize o e-mail de sua preferência.';
+                btnAuth.innerText = 'Acessar com Novo E-mail';
+                toggleText.innerText = 'Já quer entrar? Faça Login';
+                if(passwordContainer) passwordContainer.classList.add('hidden');
+            } else {
+                authTitle.innerText = 'Bom ver você de novo!';
+                authSubtitle.innerText = 'Entre com seu e-mail para sincronizar sua frota.';
+                btnAuth.innerText = 'Entrar na Plataforma';
+                toggleText.innerText = 'Cadastre-se';
+                if(passwordContainer) passwordContainer.classList.remove('hidden');
+            }
+        });
 
         authForm.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -302,12 +293,7 @@
             checarSessao();
         });
 
-        // --- CARREGAR DADOS ---
         async function carregarDadosDoSupabase() {
-            if (!supabaseClient) {
-                console.warn("Supabase não inicializado. Insira chaves válidas.");
-                return;
-            }
             try {
                 const { data, error } = await supabaseClient
                     .from('abastecimentos')
@@ -336,14 +322,6 @@
                 data: document.getElementById('reg-data').value
             };
 
-            if (!supabaseClient) {
-                alert("Supabase não configurado. Registro salvo apenas em memória.");
-                abastecimentos.push(novoRegistro);
-                renderizarPainel();
-                formRegistro.reset();
-                return;
-            }
-
             try {
                 const { error } = await supabaseClient.from('abastecimentos').insert([novoRegistro]);
                 if (error) throw error;
@@ -355,12 +333,7 @@
         });
 
         async function deletarRegistro(id) {
-            if (confirm('Deseja remover permanentemente este registro?')) {
-                if (!supabaseClient) {
-                    abastecimentos = abastecimentos.filter(l => l.id !== id);
-                    renderizarPainel();
-                    return;
-                }
+            if (confirm('Deseja remover permanentemente este registro do banco?')) {
                 try {
                     const { error } = await supabaseClient.from('abastecimentos').delete().eq('id', id);
                     if (error) throw error;
@@ -375,8 +348,8 @@
             const mesesUnicos = new Set();
             abastecimentos.forEach(log => {
                 if (log.data) {
-                    const [ano, mes] = log.data.split('-');
-                    mesesUnicos.add(`${mes}/${ano}`);
+                    const parts = log.data.split('-');
+                    mesesUnicos.add(parts[1] + "/" + parts[0]);
                 }
             });
             const valorSelecionado = filtroMes.value;
@@ -386,7 +359,8 @@
                 opt.value = p; opt.innerText = p;
                 filtroMes.appendChild(opt);
             });
-            filtroMes.value = valorSelecionado;
+            f_val = valorSelecionado;
+            filtroMes.value = f_val;
         }
 
         function calcularMediasEficiencia(logsFiltrados) {
@@ -411,8 +385,8 @@
                 }
             });
 
-            cardEficienciaElec.innerText = totalKWh > 0 ? `${(totalKMElec / totalKWh).toFixed(2)} km/kWh` : '---';
-            cardEficienciaComb.innerText = totalLitros > 0 ? `${(totalKMComb / totalLitros).toFixed(2)} km/L` : '---';
+            cardEficienciaElec.innerText = totalKWh > 0 ? (totalKMElec / totalKWh).toFixed(2) + " km/kWh" : '---';
+            cardEficienciaComb.innerText = totalLitros > 0 ? (totalKMComb / totalLitros).toFixed(2) + " km/L" : '---';
         }
 
         function renderizarPainel() {
@@ -422,8 +396,8 @@
 
             if (mesSel !== 'todos') {
                 filtrados = filtrados.filter(l => {
-                    const [ano, mes] = l.data.split('-');
-                    return `${mes}/${ano}` === mesSel;
+                    const parts = l.data.split('-');
+                    return (parts[1] + "/" + parts[0]) === mesSel;
                 });
             }
             if (veiculoSel !== 'todos') {
@@ -434,7 +408,7 @@
             tabelaLogs.innerHTML = '';
 
             if (filtrados.length === 0) {
-                tabelaLogs.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 italic">Nenhum registro encontrado.</td></tr>`;
+                tabelaLogs.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 italic">Nenhum registro encontrado.</td></tr>';
             } else {
                 filtrados.forEach(log => {
                     gasto += parseFloat(log.valor);
@@ -444,19 +418,19 @@
                     const tr = document.createElement('tr');
                     tr.className = 'hover:bg-slate-50 transition-colors';
                     tr.innerHTML = `
-                        <td class="py-3.5 px-4 font-medium">${dt}</td>
-                        <td class="py-3.5 px-4">${log.veiculo === 'Carro' ? '🚗 Carro' : '🏍️ Moto'}</td>
-                        <td class="py-3.5 px-4"><span class="px-2 py-1 text-xs font-semibold rounded-full ${log.tipo === 'Elétrico' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${log.tipo}</span></td>
-                        <td class="py-3.5 px-4 font-mono">${parseInt(log.km).toLocaleString('pt-BR')} KM</td>
-                        <td class="py-3.5 px-4 font-mono">${parseFloat(log.volume).toFixed(2)} ${log.tipo === 'Elétrico' ? 'kWh' : 'L'}</td>
-                        <td class="py-3.5 px-4 font-semibold text-slate-900">R$ ${parseFloat(log.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-                        <td class="py-3.5 px-4 text-right actions-column"><button onclick="deletarRegistro('${log.id}')" class="text-red-500 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg text-xs cursor-pointer">Excluir</button></td>
+                        <td class="py-3.5 px-4 font-medium">` + dt + `</td>
+                        <td class="py-3.5 px-4">` + (log.veiculo === 'Carro' ? '🚗 Carro' : '🏍️ Moto') + `</td>
+                        <td class="py-3.5 px-4"><span class="px-2 py-1 text-xs font-semibold rounded-full ` + (log.tipo === 'Elétrico' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700') + `">` + log.tipo + `</span></td>
+                        <td class="py-3.5 px-4 font-mono">` + parseInt(log.km).toLocaleString('pt-BR') + ` KM</td>
+                        <td class="py-3.5 px-4 font-mono">` + parseFloat(log.volume).toFixed(2) + ` ` + (log.tipo === 'Elétrico' ? 'kWh' : 'L') + `</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-900">R$ ` + parseFloat(log.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + `</td>
+                        <td class="py-3.5 px-4 text-right actions-column"><button onclick="deletarRegistro('` + log.id + `')" class="text-red-500 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg text-xs cursor-pointer">Excluir</button></td>
                     `;
                     tabelaLogs.appendChild(tr);
                 });
             }
 
-            cardGastoTotal.innerText = `R$ ${gasto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            cardGastoTotal.innerText = "R$ " + gasto.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
             cardVolumeTotal.innerText = volume.toFixed(2);
             calcularMediasEficiencia(filtrados);
         }
@@ -466,13 +440,11 @@
         document.getElementById('btn-imprimir').addEventListener('click', () => window.print());
         document.getElementById('btn-exportar').addEventListener('click', () => {
             if(!abastecimentos.length) return alert('Sem dados.');
-            let csv = "data:text/csv;charset=utf-8,Data,Veiculo,Tipo,KM,Volume,Valor
-";
-            abastecimentos.forEach(l => csv += `${l.data},${l.veiculo},${l.tipo},${l.km},${l.volume},${l.valor}
-`);
+            let csv = "data:text/csv;charset=utf-8,Data,Veiculo,Tipo,KM,Volume,Valor\n";
+            abastecimentos.forEach(l => csv += l.data + "," + l.veiculo + "," + l.tipo + "," + l.km + "," + l.volume + "," + l.valor + "\n");
             const link = document.createElement("a");
             link.setAttribute("href", encodeURI(csv));
-            link.setAttribute("download", `Relatorio_Frota.csv`);
+            link.setAttribute("download", "Relatorio_Frota.csv");
             document.body.appendChild(link); link.click(); document.body.removeChild(link);
         });
 
