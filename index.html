@@ -52,8 +52,8 @@
                             <input type="email" id="auth-email" required placeholder="nome@exemplo.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
                         </div>
                         <div id="password-container">
-                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Sua Senha (Opcional)</label>
-                            <input type="password" id="auth-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Sua Senha</label>
+                            <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
                         </div>
                         <button type="submit" id="btn-auth" class="w-full mt-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl shadow-md cursor-pointer transition-colors">Entrar na Plataforma</button>
                     </form>
@@ -219,7 +219,7 @@
 
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        let usuarioLogado = JSON.parse(localStorage.getItem('ecoFrota_user')) || null;
+        let usuarioLogado = null;
         let abastecimentos = [];
         let modoAuth = 'login';
 
@@ -237,7 +237,6 @@
         const tabelaLogs = document.getElementById('tabela-logs');
         const filtroMes = document.getElementById('filtro-mes');
         const filtroVeiculo = document.getElementById('filtro-veiculo');
-        const passwordContainer = document.getElementById('password-container');
 
         const cardGastoTotal = document.getElementById('card-gasto-total');
         const cardVolumeTotal = document.getElementById('card-volume-total');
@@ -245,52 +244,85 @@
         const cardEficienciaComb = document.getElementById('card-eficiencia-comb');
 
         async function checarSessao() {
-            if (usuarioLogado) {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) {
+                usuarioLogado = session.user;
                 authSection.classList.add('hidden');
                 mainSection.classList.remove('hidden');
                 userDisplay.innerText = "👤 " + usuarioLogado.email;
                 await carregarDadosDoSupabase();
             } else {
+                usuarioLogado = null;
                 authSection.classList.remove('hidden');
                 mainSection.classList.add('hidden');
             }
         }
+
+        // Monitora mudanças de estado de login globais do Supabase
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+            if (session) {
+                checarSessao();
+            } else {
+                usuarioLogado = null;
+                authSection.classList.remove('hidden');
+                mainSection.classList.add('hidden');
+            }
+        });
 
         btnToggleAuth.addEventListener('click', (e) => {
             e.preventDefault();
             modoAuth = modoAuth === 'login' ? 'cadastro' : 'login';
             if (modoAuth === 'cadastro') {
                 authTitle.innerText = 'Crie sua conta!';
-                authSubtitle.innerText = 'Utilize o e-mail de sua preferência.';
-                btnAuth.innerText = 'Acessar com Novo E-mail';
+                authSubtitle.innerText = 'Defina um e-mail e uma senha de acesso.';
+                btnAuth.innerText = 'Cadastrar Novo Usuário';
                 toggleText.innerText = 'Já quer entrar? Faça Login';
-                if(passwordContainer) passwordContainer.classList.add('hidden');
             } else {
                 authTitle.innerText = 'Bom ver você de novo!';
                 authSubtitle.innerText = 'Entre com seu e-mail para sincronizar sua frota.';
                 btnAuth.innerText = 'Entrar na Plataforma';
                 toggleText.innerText = 'Cadastre-se';
-                if(passwordContainer) passwordContainer.classList.remove('hidden');
             }
         });
 
-        authForm.addEventListener('submit', (e) => {
+        authForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('auth-email').value.trim();
-            if (!email) {
-                alert("Por favor, digite um e-mail válido.");
+            const password = document.getElementById('auth-password').value;
+            
+            if (!email || !password) {
+                alert("Por favor, preencha todos os campos.");
                 return;
             }
-            usuarioLogado = { email: email };
-            localStorage.setItem('ecoFrota_user', JSON.stringify(usuarioLogado));
-            checarSessao();
-            authForm.reset();
+
+            btnAuth.disabled = true;
+            btnAuth.innerText = "Processando...";
+
+            try {
+                if (modoAuth === 'cadastro') {
+                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
+                    if (error) throw error;
+                    if (data?.user && data?.session === null) {
+                        alert("Cadastro realizado! Verifique sua caixa de entrada para confirmar o e-mail (se configurado no Supabase).");
+                    } else {
+                        alert("Conta criada com sucesso!");
+                    }
+                } else {
+                    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                }
+                authForm.reset();
+            } catch (err) {
+                alert("Erro na autenticação: " + err.message);
+            } finally {
+                btnAuth.disabled = false;
+                btnAuth.innerText = modoAuth === 'login' ? 'Entrar na Plataforma' : 'Cadastrar Novo Usuário';
+                checarSessao();
+            }
         });
 
-        btnLogout.addEventListener('click', () => {
-            localStorage.removeItem('ecoFrota_user');
-            usuarioLogado = null;
-            checarSessao();
+        btnLogout.addEventListener('click', async () => {
+            await supabaseClient.auth.signOut();
         });
 
         async function carregarDadosDoSupabase() {
@@ -359,8 +391,7 @@
                 opt.value = p; opt.innerText = p;
                 filtroMes.appendChild(opt);
             });
-            f_val = valorSelecionado;
-            filtroMes.value = f_val;
+            filtroMes.value = valorSelecionado in mesesUnicos ? valorSelecionado : 'todos';
         }
 
         function calcularMediasEficiencia(logsFiltrados) {
@@ -440,8 +471,10 @@
         document.getElementById('btn-imprimir').addEventListener('click', () => window.print());
         document.getElementById('btn-exportar').addEventListener('click', () => {
             if(!abastecimentos.length) return alert('Sem dados.');
-            let csv = "data:text/csv;charset=utf-8,Data,Veiculo,Tipo,KM,Volume,Valor\n";
-            abastecimentos.forEach(l => csv += l.data + "," + l.veiculo + "," + l.tipo + "," + l.km + "," + l.volume + "," + l.valor + "\n");
+            let csv = "data:text/csv;charset=utf-8,Data,Veiculo,Tipo,KM,Volume,Valor
+";
+            abastecimentos.forEach(l => csv += l.data + "," + l.veiculo + "," + l.tipo + "," + l.km + "," + l.volume + "," + l.valor + "
+");
             const link = document.createElement("a");
             link.setAttribute("href", encodeURI(csv));
             link.setAttribute("download", "Relatorio_Frota.csv");
