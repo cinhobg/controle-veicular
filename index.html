@@ -3,250 +3,190 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoFrota Pro - Controle de Frota Inteligente</title>
-    <!-- Incluindo a biblioteca oficial do Supabase via CDN para funcionar direto no HTML -->
+    <title>EcoFrota Pro - Relatório Consolidado de Abastecimentos e Frota</title>
+    <!-- Tailwind CSS para estilização rápida e moderna -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Supabase JS Client CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        :root {
-            --primary: #10b981;
-            --primary-dark: #059669;
-            --background: #f3f4f6;
-            --card-bg: #ffffff;
-            --text: #1f2937;
-            --text-light: #6b7280;
-        }
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        body {
-            background-color: var(--background);
-            color: var(--text);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-        .container {
-            background: var(--card-bg);
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            width: 100%;
-            max-width: 450px;
-            text-align: center;
-        }
-        .logo {
-            font-size: 2rem;
-            font-weight: bold;
-            color: var(--primary);
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-        h1 {
-            font-size: 1.5rem;
-            margin-bottom: 8px;
-        }
-        p.subtitle {
-            color: var(--text-light);
-            font-size: 0.9rem;
-            margin-bottom: 24px;
-        }
-        .form-group {
-            text-align: left;
-            margin-bottom: 16px;
-        }
-        label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--text);
-        }
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            font-size: 0.95rem;
-            transition: border-color 0.2s;
-        }
-        input:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-        button {
-            width: 100%;
-            padding: 12px;
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s;
-            margin-top: 10px;
-        }
-        button:hover {
-            background-color: var(--primary-dark);
-        }
-        .switch-mode {
-            margin-top: 20px;
-            font-size: 0.9rem;
-            color: var(--text-light);
-        }
-        .switch-mode a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .switch-mode a:hover {
-            text-decoration: underline;
-        }
-        .message {
-            margin-top: 15px;
-            padding: 10px;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            display: none;
-        }
-        .message.success {
-            background-color: #d1fae5;
-            color: #065f46;
-        }
-        .message.error {
-            background-color: #fee2e2;
-            color: #991b1b;
-        }
-    </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
 
-<div class="container">
-    <div class="logo">⚡ EcoFrota Pro</div>
-    <h1 id="form-title">Entre com suas credenciais</h1>
-    <p class="subtitle" id="form-subtitle">Gerencie seus veículos e otimize gastos em um único ecossistema inteligente.</p>
+    <!-- Container Principal do Painel / Login -->
+    <main class="flex-grow flex items-center justify-center p-4 md:p-8">
+        <div class="bg-white shadow-xl rounded-2xl overflow-hidden max-w-4xl w-full grid md:grid-cols-2">
+            
+            <!-- Coluna do Formulário -->
+            <div class="p-8 flex flex-col justify-center">
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="text-2xl">⚡</span>
+                    <span class="font-bold text-xl tracking-tight text-slate-900">EcoFrota Pro</span>
+                </div>
 
-    <form id="auth-form">
-        <div class="form-group">
-            <label for="email">Endereço de E-mail</label>
-            <input type="email" id="email" required placeholder="seu@email.com">
+                <h2 id="form-title" class="text-2xl font-bold text-slate-900 mb-2">Bom ver você de novo!</h2>
+                <p id="form-subtitle" class="text-sm text-slate-500 mb-6">Entre com suas credenciais para gerenciar seus veículos.</p>
+
+                <!-- Alertas de Feedback -->
+                <div id="feedback-message" class="hidden p-3 rounded-lg text-sm mb-4"></div>
+
+                <form id="auth-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1" for="email">Endereço de E-mail</label>
+                        <input type="email" id="email" required class="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm" placeholder="seu@email.com">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1" for="password">Sua Senha</label>
+                        <input type="password" id="password" required class="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm" placeholder="••••••••">
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-lg transition text-sm cursor-pointer shadow-sm">
+                        Entrar na Plataforma
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center text-sm">
+                    <span id="toggle-text" class="text-slate-500">Ainda não tem acesso?</span>
+                    <button id="toggle-mode-btn" class="text-emerald-600 hover:underline font-medium ml-1 cursor-pointer">Cadastre-se</button>
+                </div>
+            </div>
+
+            <!-- Coluna de Imagem / Marketing -->
+            <div class="hidden md:flex bg-emerald-900 text-white p-8 flex-col justify-between relative overflow-hidden">
+                <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                <div class="relative z-10">
+                    <span class="text-xs font-semibold uppercase tracking-widest bg-emerald-800 px-2.5 py-1 rounded-full">Controle de Frota Inteligente</span>
+                </div>
+                <div class="relative z-10">
+                    <h3 class="text-2xl font-bold mb-2">Máxima eficiência em cada quilômetro.</h3>
+                    <p class="text-emerald-200 text-sm leading-relaxed">Controle gastos, acompanhe médias e gerencie múltiplos combustíveis em um único ecossistema inteligente.</p>
+                </div>
+                <div class="text-xs text-emerald-300 relative z-10">
+                    Relatório Consolidado de Abastecimentos e Frota
+                </div>
+            </div>
+
         </div>
-        <div class="form-group">
-            <label for="password">Sua Senha</label>
-            <input type="password" id="password" required placeholder="••••••••">
-        </div>
-        <button type="submit" id="btn-submit">Entrar na Plataforma</button>
-    </form>
+    </main>
 
-    <div id="msg-box" class="message"></div>
-
-    <div class="switch-mode" id="toggle-container">
-        Ainda não tem acesso? <a href="#" id="link-switch">Cadastre-se</a>
-    </div>
-</div>
-
-<script>
-    // IMPORTANTE: Substitua com as credenciais do seu painel do Supabase
-    // Como você está usando a Vercel, o ideal é injetar essas variáveis do ambiente,
-    // ou se for um arquivo HTML estático puro, você pode colá-las diretamente aqui temporariamente.
-    const SUPABASE_URL = window.env?.SUPABASE_URL || "SUA_SUPABASE_URL_AQUI";
-    const SUPABASE_ANON_KEY = window.env?.SUPABASE_ANON_KEY || "SUA_SUPABASE_ANON_KEY_AQUI";
-
-    let supabaseClient = null;
-    
-    // Inicializa o cliente se as chaves forem fornecidas
-    if (SUPABASE_URL !== "SUA_SUPABASE_URL_AQUI" && SUPABASE_ANON_KEY !== "SUA_SUPABASE_ANON_KEY_AQUI") {
-        supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    }
-
-    // Controle de estado da tela (Login ou Cadastro)
-    let isLoginMode = true;
-
-    const formTitle = document.getElementById('form-title');
-    const btnSubmit = document.getElementById('btn-submit');
-    const linkSwitch = document.getElementById('link-switch');
-    const toggleContainer = document.getElementById('toggle-container');
-    const authForm = document.getElementById('auth-form');
-    const msgBox = document.getElementById('msg-box');
-
-    // Alternar entre modo Login e Cadastro
-    linkSwitch.addEventListener('click', (e) => {
-        e.preventDefault();
-        isLoginMode = !isLoginMode;
-        msgBox.style.display = 'none';
-
-        if (isLoginMode) {
-            formTitle.innerText = "Entre com suas credenciais";
-            btnSubmit.innerText = "Entrar na Plataforma";
-            toggleContainer.innerHTML = 'Ainda não tem acesso? <a href="#" id="link-switch">Cadastre-se</a>';
-        } else {
-            formTitle.innerText = "Crie sua conta corporativa";
-            btnSubmit.innerText = "Finalizar Cadastro";
-            toggleContainer.innerHTML = 'Já possui uma conta? <a href="#" id="link-switch">Faça Login</a>';
-        }
+    <!-- Script de Configuração e Lógica do Supabase -->
+    <script>
+        // Inicialização do cliente Supabase com as suas credenciais fornecidas
+        const SUPABASE_URL = "https://dwjtpgfxukryffewbizy.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_QFZ_BTHnakqV0XbuJz4n_A_RlvqlXyt";
         
-        // Readiciona o evento ao novo link gerado dinamicamente
-        document.getElementById('link-switch').addEventListener('click', arguments.callee);
-    });
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Envio do formulário (Integração com Supabase)
-    authForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        
-        const email = document.getElementById('email').value;
-        const password = document.getElementById('password').value;
+        // Elementos do DOM
+        const authForm = document.getElementById('auth-form');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const formTitle = document.getElementById('form-title');
+        const formSubtitle = document.getElementById('form-subtitle');
+        const submitBtn = document.getElementById('submit-btn');
+        const toggleText = document.getElementById('toggle-text');
+        const toggleModeBtn = document.getElementById('toggle-mode-btn');
+        const feedbackMessage = document.getElementById('feedback-message');
 
-        // Validação caso não tenha colocado as chaves do Supabase ainda
-        if (!supabaseClient) {
-            showMsg("Por favor, configure suas credenciais do Supabase no código (SUPABASE_URL e SUPABASE_ANON_KEY) para ativar o funcionamento.", "error");
-            return;
+        // Estado da tela: 'login' ou 'signup'
+        let currentMode = 'login';
+
+        // Alternar entre Login e Cadastro
+        toggleModeBtn.addEventListener('click', () => {
+            clearFeedback();
+            if (currentMode === 'login') {
+                currentMode = 'signup';
+                formTitle.textContent = 'Crie sua conta corporativa';
+                formSubtitle.textContent = 'Preencha os dados abaixo para começar a gerenciar sua frota.';
+                submitBtn.textContent = 'Finalizar Cadastro';
+                toggleText.textContent = 'Já possui uma conta?';
+                toggleModeBtn.textContent = 'Faça Login';
+            } else {
+                currentMode = 'login';
+                formTitle.textContent = 'Bom ver você de novo!';
+                formSubtitle.textContent = 'Entre com suas credenciais para gerenciar seus veículos.';
+                submitBtn.textContent = 'Entrar na Plataforma';
+                toggleText.textContent = 'Ainda não tem acesso?';
+                toggleModeBtn.textContent = 'Cadastre-se';
+            }
+        });
+
+        // Envio do Formulário (Login ou Cadastro)
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearFeedback();
+            
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            setLoading(true);
+
+            if (currentMode === 'signup') {
+                // Fluxo de Cadastro (Sign Up)
+                const { data, error } = await supabase.auth.signUp({
+                    email: email,
+                    password: password
+                });
+
+                setLoading(false);
+
+                if (error) {
+                    showFeedback(error.message, 'error');
+                } else {
+                    // Verifica se o cadastro exige confirmação de e-mail (padrão do Supabase)
+                    if (data.user && data.user.identities && data.user.identities.length === 0) {
+                        showFeedback('Este e-mail já está cadastrado. Tente fazer login.', 'error');
+                    } else {
+                        showFeedback('Cadastro realizado! Verifique sua caixa de entrada para confirmar seu e-mail.', 'success');
+                        authForm.reset();
+                    }
+                }
+            } else {
+                // Fluxo de Login (Sign In)
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                setLoading(false);
+
+                if (error) {
+                    showFeedback(error.message, 'error');
+                } else {
+                    showFeedback('Login efetuado com sucesso! Redirecionando para o painel...', 'success');
+                    // Aqui você pode redirecionar ou liberar o painel interno
+                    // window.location.href = '/dashboard';
+                }
+            }
+        });
+
+        // Funções auxiliares de interface
+        function showFeedback(message, type) {
+            feedbackMessage.textContent = message;
+            feedbackMessage.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'bg-emerald-50', 'text-emerald-700');
+            
+            if (type === 'error') {
+                feedbackMessage.classList.add('bg-red-50', 'text-red-700');
+            } else {
+                feedbackMessage.classList.add('bg-emerald-50', 'text-emerald-700');
+            }
         }
 
-        msgBox.style.display = 'none';
+        function clearFeedback() {
+            feedbackMessage.classList.add('hidden');
+            feedbackMessage.textContent = '';
+        }
 
-        if (isLoginMode) {
-            // Fluxo de LOGIN
-            const { data, error } = await supabaseClient.auth.signInWithPassword({
-                email: email,
-                password: password,
-            });
-
-            if (error) {
-                showMsg("Erro ao entrar: " + error.message, "error");
+        function setLoading(isLoading) {
+            if (isLoading) {
+                submitBtn.disabled = true;
+                submitBtn.opacity = '0.7';
+                submitBtn.textContent = currentMode === 'signup' ? 'Processando Cadastro...' : 'Autenticando...';
             } else {
-                showMsg("Login realizado com sucesso! Redirecionando...", "success");
-                // Aqui você pode redirecionar para a página interna da sua frota:
-                // window.location.href = "/dashboard.html";
-            }
-        } else {
-            // Fluxo de CADASTRO (Ação do botão "Cadastre-se")
-            const { data, error } = await supabaseClient.auth.signUp({
-                email: email,
-                password: password,
-            });
-
-            if (error) {
-                showMsg("Erro ao cadastrar: " + error.message, "error");
-            } else {
-                showMsg("Cadastro realizado! Verifique sua caixa de entrada de e-mail para confirmar.", "success");
+                submitBtn.disabled = false;
+                submitBtn.opacity = '1';
+                submitBtn.textContent = currentMode === 'signup' ? 'Finalizar Cadastro' : 'Entrar na Plataforma';
             }
         }
-    });
-
-    function showMsg(text, type) {
-        msgBox.innerText = text;
-        msgBox.className = "message " + type;
-        msgBox.style.display = "block";
-    }
-</script>
-
+    </script>
 </body>
 </html>
