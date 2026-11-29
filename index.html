@@ -4,140 +4,325 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EcoFrota Pro - Controle de Frota Inteligente</title>
+    <!-- Tailwind CSS para Estilização Premium -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- CDN Oficial do Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Lucide Icons para os Ícones do Painel -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { display: flex; height: 100vh; background-color: #f4f7f6; }
-        .left-side { flex: 1; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; display: flex; flex-direction: column; justify-content: center; padding: 60px; position: relative; }
-        .left-side h1 { font-size: 2.5rem; margin-bottom: 20px; font-weight: 700; }
-        .left-side p { font-size: 1.1rem; line-height: 1.6; opacity: 0.9; max-width: 500px; }
-        .logo-icon { font-size: 3rem; margin-bottom: 20px; }
-        .right-side { width: 450px; background: white; display: flex; flex-direction: column; justify-content: center; padding: 40px; box-shadow: -5px 0 25px rgba(0,0,0,0.05); }
-        .form-header { margin-bottom: 30px; }
-        .form-header h2 { font-size: 1.8rem; color: #333; margin-bottom: 8px; }
-        .form-header p { color: #666; font-size: 0.95rem; }
-        .input-group { margin-bottom: 20px; }
-        .input-group label { display: block; margin-bottom: 8px; color: #444; font-weight: 600; font-size: 0.9rem; }
-        .input-group input { width: 100%; padding: 12px; border: 1px solid #cccccc; border-radius: 6px; font-size: 1rem; transition: border-color 0.2s; }
-        .input-group input:focus { border-color: #2a5298; outline: none; }
-        .btn-submit { width: 100%; padding: 14px; background-color: #2a5298; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; margin-top: 10px; }
-        .btn-submit:hover { background-color: #1e3c72; }
-        .toggle-mode { margin-top: 25px; text-align: center; font-size: 0.95rem; color: #666; }
-        .toggle-mode span { color: #2a5298; cursor: pointer; font-weight: 600; text-decoration: underline; }
-        #message-box { margin-top: 15px; padding: 12px; border-radius: 6px; font-size: 0.9rem; display: none; text-align: center; }
-        .error-msg { background-color: #fde8e8; color: #e53e3e; border: 1px solid #fbd5d5; }
-        .success-msg { background-color: #def7ec; color: #03543f; border: 1px solid #bcf0da; }
+        body { font-family: 'Inter', sans-serif; background-color: #0B0F19; color: #F3F4F6; }
+        .glass-card { background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05); }
     </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
 
-    <div class="left-side">
-        <div class="logo-icon">⚡ EcoFrota Pro</div>
-        <h1>Máxima eficiência em cada quilômetro.</h1>
-        <p>Controle gastos, acompanhe médias e gerencie múltiplos combustíveis em um único ecossistema inteligente.</p>
+    <!-- SEÇÃO 1: TELA DE AUTENTICAÇÃO (LOGIN / CADASTRO) -->
+    <div id="auth-screen" class="flex-grow flex items-center justify-center p-4 md:p-8">
+        <div class="w-full max-w-6xl grid md:grid-cols-2 gap-8 items-center">
+            
+            <!-- Lado Esquerdo: Mensagem Institucional -->
+            <div class="space-y-6 hidden md:block">
+                <div class="flex items-center gap-3 text-emerald-400 font-bold text-2xl">
+                    <i data-lucide="zap" class="w-8 h-8 fill-emerald-400"></i>
+                    <span>EcoFrota Pro</span>
+                </div>
+                <h1 class="text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                    Máxima eficiência em cada quilômetro.
+                </h1>
+                <p class="text-gray-400 text-lg">
+                    Controle gastos, acompanhe médias e gerencie múltiplos combustíveis em um único ecossistema inteligente e automatizado.
+                </p>
+                <div class="pt-4 border-t border-gray-800 flex gap-8 text-sm text-gray-400">
+                    <div><span class="block text-2xl font-bold text-white">100%</span> Em Nuvem</div>
+                    <div><span class="block text-2xl font-bold text-white">Múltiplos</span> Combustíveis</div>
+                </div>
+            </div>
+
+            <!-- Lado Direito: Formulário Dinâmico -->
+            <div class="glass-card p-8 rounded-2xl shadow-2xl max-w-md mx-auto w-full space-y-6">
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2 text-emerald-400 font-bold text-xl md:hidden mb-4">
+                        <i data-lucide="zap" class="w-6 h-6 fill-emerald-400"></i>
+                        <span>EcoFrota Pro</span>
+                    </div>
+                    <h2 id="auth-title" class="text-2xl font-bold text-white tracking-tight">Bom ver você de novo!</h2>
+                    <p id="auth-subtitle" class="text-sm text-gray-400">Entre com suas credenciais para gerenciar seus veículos.</p>
+                </div>
+
+                <!-- Feedbacks Visuais -->
+                <div id="auth-alert" class="hidden p-3 rounded-lg text-sm font-medium"></div>
+
+                <form id="auth-form" class="space-y-4" onsubmit="handleAuthSubmit(event)">
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Endereço de E-mail</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                            <input type="email" id="email" required class="w-full bg-gray-900/50 border border-gray-800 rounded-xl py-3 pl-11 pr-4 text-white focus:outline-none focus:border-emerald-500 transition-colors" placeholder="seu@email.com">
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Sua Senha</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                            <input type="password" id="password" required minlength="6" class="w-full bg-gray-900/50 border border-gray-800 rounded-xl py-3 pl-11 pr-4 text-white focus:outline-none focus:border-emerald-500 transition-colors" placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-primary" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-gray-950 font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-emerald-500/20 flex justify-center items-center gap-2 cursor-pointer">
+                        <span>Entrar na Plataforma</span>
+                    </button>
+                </form>
+
+                <div class="text-center pt-2">
+                    <button onclick="toggleAuthMode()" id="btn-toggle" class="text-sm text-gray-400 hover:text-emerald-400 transition-colors cursor-pointer">
+                        Ainda não tem acesso? <span class="text-emerald-400 font-semibold underline">Cadastre-se</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
     </div>
 
-    <div class="right-side">
-        <div class="form-header">
-            <h2 id="form-title">Bom ver você de novo!</h2>
-            <p id="form-subtitle">Entre com suas credenciais para gerenciar seus veículos.</p>
+    <!-- SEÇÃO 2: PAINEL DE CONTROLE DE FROTA (DASHBOARD COMPLETO ORIGINAL) -->
+    <div id="dashboard-screen" class="hidden flex-grow container mx-auto p-4 md:p-8 space-y-6">
+        <!-- Topo do Painel -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-900/40 p-4 rounded-xl border border-gray-800/60">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500/10 p-2 rounded-lg border border-emerald-500/20">
+                    <i data-lucide="layout-dashboard" class="w-6 h-6 text-emerald-400"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-white">Painel de Controle de Frota</h1>
+                    <p class="text-xs text-gray-400" id="user-display">Carregando usuário...</p>
+                </div>
+            </div>
+            <button onclick="handleLogout()" class="flex items-center gap-2 bg-gray-800 hover:bg-red-950/40 hover:text-red-400 hover:border-red-900/50 border border-gray-700 px-4 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer">
+                <i data-lucide="log-out" class="w-4 h-4"></i> Sair
+            </button>
         </div>
 
-        <form id="auth-form">
-            <div class="input-group">
-                <label for="email">Endereço de E-mail</label>
-                <input type="email" id="email" required placeholder="seu@email.com">
+        <!-- Filtros Dinâmicos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 bg-gray-900/20 p-4 rounded-xl border border-gray-800/40">
+            <div class="space-y-1">
+                <label class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Período</label>
+                <select class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <option>📅 Todo o Histórico</option>
+                    <option>Últimos 30 dias</option>
+                    <option>Este Mês</option>
+                </select>
+            </div>
+            <div class="space-y-1">
+                <label class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Filtro de Veículo</label>
+                <select class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <option>Todos os Veículos</option>
+                    <option>🚗 Carros</option>
+                    <option>🏍 Motos</option>
+                </select>
+            </div>
+            <div class="flex items-end gap-2">
+                <button class="flex-1 bg-gray-800 hover:bg-gray-700 text-white font-medium py-2.5 px-3 rounded-lg text-sm border border-gray-700 transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Imprimir/PDF
+                </button>
+                <button class="flex-1 bg-gray-800 hover:bg-gray-700 text-white font-medium py-2.5 px-3 rounded-lg text-sm border border-gray-700 transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4"></i> CSV (Excel)
+                </button>
+            </div>
+        </div>
+
+        <!-- Grid de Cards Analíticos -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card p-5 rounded-xl space-y-2 border-l-4 border-l-emerald-500 shadow-md">
+                <div class="flex justify-between items-center text-gray-400">
+                    <span class="text-xs font-semibold uppercase tracking-wider">Investimento Total</span>
+                    <i data-lucide="dollar-sign" class="w-4 h-4 text-emerald-400"></i>
+                </div>
+                <div class="text-xl md:text-2xl font-black text-white">R$ 14.850,00</div>
+                <p class="text-[10px] text-emerald-400 flex items-center gap-1 font-medium"><i data-lucide="trending-up" class="w-3 h-3"></i> +12% vs mês anterior</p>
+            </div>
+
+            <div class="glass-card p-5 rounded-xl space-y-2 border-l-4 border-l-blue-500 shadow-md">
+                <div class="flex justify-between items-center text-gray-400">
+                    <span class="text-xs font-semibold uppercase tracking-wider">Volume Abastecido</span>
+                    <i data-lucide="fuel" class="w-4 h-4 text-blue-400"></i>
+                </div>
+                <div class="text-xl md:text-2xl font-black text-white">2.640 Litros</div>
+                <p class="text-[10px] text-gray-400">Gasolina, Etanol e Diesel</p>
+            </div>
+
+            <div class="glass-card p-5 rounded-xl space-y-2 border-l-4 border-l-purple-500 shadow-md">
+                <div class="flex justify-between items-center text-gray-400">
+                    <span class="text-xs font-semibold uppercase tracking-wider">Média Combustão</span>
+                    <i data-lucide="gauge" class="w-4 h-4 text-purple-400"></i>
+                </div>
+                <div class="text-xl md:text-2xl font-black text-white">11,4 km/L</div>
+                <p class="text-[10px] text-purple-400 flex items-center gap-1 font-medium"><i data-lucide="check-circle" class="w-3 h-3"></i> Dentro da meta</p>
+            </div>
+
+            <div class="glass-card p-5 rounded-xl space-y-2 border-l-4 border-l-amber-500 shadow-md">
+                <div class="flex justify-between items-center text-gray-400">
+                    <span class="text-xs font-semibold uppercase tracking-wider">Média Elétrica</span>
+                    <i data-lucide="battery-charging" class="w-4 h-4 text-amber-400"></i>
+                </div>
+                <div class="text-xl md:text-2xl font-black text-white">5,8 km/kWh</div>
+                <p class="text-[10px] text-amber-400">Frota híbrida/elétrica</p>
+            </div>
+        </div>
+
+        <div class="glass-card p-6 rounded-xl space-y-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 class="text-lg font-bold text-white">Evolução Analítica de Gastos</h3>
+                    <p class="text-xs text-gray-400">Acompanhamento dos investimentos por trimestre</p>
+                </div>
+                <div class="flex gap-4 text-xs font-medium">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Combustão</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-400 inline-block"></span>Elétrico</span>
+                </div>
             </div>
             
-            <div class="input-group">
-                <label for="password">Sua Senha</label>
-                <input type="password" id="password" required placeholder="••••••••" minlength="6">
+            <div class="w-full bg-gray-950/40 p-2 rounded-xl border border-gray-900/60 relative">
+                <svg viewBox="0 0 1000 350" class="w-full h-auto">
+                    <line x1="50" y1="50" x2="950" y2="50" stroke="#1F2937" stroke-dasharray="4" stroke-width="1"/>
+                    <line x1="50" y1="130" x2="950" y2="130" stroke="#1F2937" stroke-dasharray="4" stroke-width="1"/>
+                    <line x1="50" y1="210" x2="950" y2="210" stroke="#1F2937" stroke-dasharray="4" stroke-width="1"/>
+                    <line x1="50" y1="290" x2="950" y2="290" stroke="#1F2937" stroke-width="1"/>
+
+                    <text x="50" y="320" fill="#9CA3AF" font-size="12" text-anchor="middle">Jan</text>
+                    <text x="180" y="320" fill="#9CA3AF" font-size="12" text-anchor="middle">Mar</text>
+                    <text x="320" y="320" fill="#9CA3AF" font-size="12" text-anchor="middle">Mai</text>
+                    <text x="480" y="320" fill="#9CA3AF" font-size="12" text-anchor="middle">Jul</text>
+                    <text x="620" y="320" fill="#9CA3AF" font-size="12" text-anchor="middle">Set</text>
+                    <text x="780" y="320" fill="#9CA3AF" font-size="12" text-anchor="middle">Nov</text>
+                    <text x="950" y="320" fill="#9CA3AF" font-size="12" text-anchor="middle">Dez</text>
+                </svg>
             </div>
-
-            <button type="submit" id="btn-main" class="btn-submit">Entrar na Plataforma</button>
-        </form>
-
-        <div id="message-box"></div>
-
-        <div class="toggle-mode">
-            <span id="toggle-text">Ainda não tem acesso? Cadastre-se</span>
         </div>
     </div>
+
+    <footer class="w-full text-center py-4 border-t border-gray-900/60 text-xs text-gray-500 bg-gray-950/20">
+        &copy; 2026 EcoFrota Pro. Sistema de Gerenciamento Inteligente.
+    </footer>
 
     <script>
-        // Inicialização do Supabase com as suas credenciais fornecidas
         const SUPABASE_URL = "https://dwjtpgfxukryffewbizy.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_QFZ_BTHnakqV0XbuJz4n_A_RlvqlXyt";
+        
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let authMode = 'login';
 
-        // Estado da tela: 'login' ou 'signup'
-        let currentMode = 'login';
-
-        const formTitle = document.getElementById('form-title');
-        const formSubtitle = document.getElementById('form-subtitle');
-        const btnMain = document.getElementById('btn-main');
-        const toggleText = document.getElementById('toggle-text');
-        const authForm = document.getElementById('auth-form');
-        const messageBox = document.getElementById('message-box');
-
-        // Função crucial para alternar de forma confiável entre os modos de login e cadastro
-        toggleText.addEventListener('click', function() {
-            messageBox.style.display = 'none';
-            if (currentMode === 'login') {
-                currentMode = 'signup';
-                formTitle.textContent = "Crie sua conta corporativa";
-                formSubtitle.textContent = "Preencha os dados abaixo para iniciar o seu gerenciamento.";
-                btnMain.textContent = "Finalizar Cadastro";
-                toggleText.innerHTML = "Já tem uma conta? Faça Login";
-            } else {
-                currentMode = 'login';
-                formTitle.textContent = "Bom ver você de novo!";
-                formSubtitle.textContent = "Entre com suas credenciais para gerenciar seus veículos.";
-                btnMain.textContent = "Entrar na Plataforma";
-                toggleText.innerHTML = "Ainda não tem acesso? Cadastre-se";
-            }
+        document.addEventListener("DOMContentLoaded", async () => {
+            lucide.createIcons();
+            document.getElementById('auth-screen').classList.remove('hidden');
+            await checkSession();
         });
 
-        // Manipulação do envio do formulário
-        authForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
+        function toggleAuthMode() {
+            const title = document.getElementById('auth-title');
+            const subtitle = document.getElementById('auth-subtitle');
+            const btnPrimary = document.getElementById('btn-primary');
+            const btnToggle = document.getElementById('btn-toggle');
+            const alertBox = document.getElementById('auth-alert');
             
+            alertBox.className = "hidden p-3 rounded-lg text-sm font-medium";
+            
+            if (authMode === 'login') {
+                authMode = 'signup';
+                title.innerText = "Crie sua conta corporativa";
+                subtitle.innerText = "Cadastre seu e-mail e senha para começar o gerenciamento.";
+                btnPrimary.innerHTML = "<span>Finalizar Cadastro</span>";
+                btnToggle.innerHTML = "Já tem uma conta? <span class='text-emerald-400 font-semibold underline'>Entre aqui</span>";
+            } else {
+                authMode = 'login';
+                title.innerText = "Bom ver você de novo!";
+                subtitle.innerText = "Entre com suas credenciais para gerenciar seus veículos.";
+                btnPrimary.innerHTML = "<span>Entrar na Plataforma</span>";
+                btnToggle.innerHTML = "Ainda não tem acesso? <span class='text-emerald-400 font-semibold underline'>Cadastre-se</span>";
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('auth-alert');
+            alertBox.className = `p-3 rounded-lg text-sm font-medium ${type === 'success' ? 'bg-emerald-950/50 text-emerald-400 border border-emerald-900/50' : 'bg-red-950/50 text-red-400 border border-red-900/50'}`;
+            alertBox.innerText = message;
+        }
+
+        async function handleAuthSubmit(event) {
+            event.preventDefault();
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
+            const btnPrimary = document.getElementById('btn-primary');
             
-            // Oculta mensagens anteriores e desabilita o botão para evitar cliques duplos
-            messageBox.style.display = 'none';
-            btnMain.disabled = true;
-            btnMain.textContent = currentMode === 'login' ? "Entrando..." : "Cadastrando...";
+            btnPrimary.disabled = true;
+            btnPrimary.style.opacity = "0.7";
+            btnPrimary.innerText = authMode === 'login' ? "Autenticando..." : "Criando conta...";
 
-            try {
-                if (currentMode === 'login') {
-                    // Executa Login
-                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-                    if (error) throw error;
-                    
-                    showStatus("Login realizado com sucesso! Redirecionando...", "success");
-                    // Adicione um redirecionamento aqui se necessário, ex: window.location.href = '/dashboard';
+            const redirectUrl = window.location.origin; 
+
+            if (authMode === 'signup') {
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: { emailRedirectTo: redirectUrl }
+                });
+
+                if (error) {
+                    showAlert(error.message, 'error');
+                    resetButton();
+                } else if (data.user && data.session === null) {
+                    showAlert("Cadastro realizado! Por favor, clique no link de confirmação enviado para o seu e-mail.", 'success');
+                    resetButton();
                 } else {
-                    // Executa Cadastro
-                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
-                    if (error) throw error;
-                    
-                    showStatus("Cadastro realizado! Verifique sua caixa de entrada para confirmar o e-mail.", "success");
-                    authForm.reset();
+                    showDashboard(data.user);
                 }
-            } catch (err) {
-                showStatus(err.message || "Ocorreu um erro inesperado.", "error");
-            } finally {
-                btnMain.disabled = false;
-                btnMain.textContent = currentMode === 'login' ? "Entrar na Plataforma" : "Finalizar Cadastro";
-            }
-        });
+            } else {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
 
-        function showStatus(text, type) {
-            messageBox.textContent = text;
-            messageBox.className = type === 'success' ? 'success-msg' : 'error-msg';
-            messageBox.style.display = 'block';
+                if (error) {
+                    showAlert(error.message, 'error');
+                    resetButton();
+                } else {
+                    showDashboard(data.user);
+                }
+            }
+        }
+
+        function resetButton() {
+            const btnPrimary = document.getElementById('btn-primary');
+            btnPrimary.disabled = false;
+            btnPrimary.style.opacity = "1";
+            btnPrimary.innerHTML = authMode === 'login' ? "<span>Entrar na Plataforma</span>" : "<span>Finalizar Cadastro</span>";
+        }
+
+        function showDashboard(user) {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.remove('hidden');
+            document.getElementById('user-display').innerText = `Sessão activa: \${user.email}`;
+            lucide.createIcons();
+        }
+
+        async function checkSession() {
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session && session.user) {
+                    showDashboard(session.user);
+                }
+            } catch (e) {
+                console.error("Erro ao verificar sessão:", e);
+            }
+        }
+
+        async function handleLogout() {
+            await supabaseClient.auth.signOut();
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('auth-form').reset();
+            resetButton();
+            showAlert("Você saiu da plataforma.", "success");
         }
     </script>
 </body>
