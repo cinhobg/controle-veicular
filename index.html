@@ -3,24 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle de Frota Inteligente</title>
-    <!-- Tailwind CSS v4 -->
-    <script src="https://jsdelivr.net"></script>
-    <script src="https://jsdelivr.net"></script>
-    <script src="https://jsdelivr.net"></script>
+    <title>Controle de Frota Inteligente - EcoFrota Pro</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        
         @media print {
             body { background: white; color: black; font-size: 12px; }
-            #auth-section, #ev-form, #btn-exportar, .barra-filtros, #btn-logout, .actions-column, #btn-imprimir, .no-print {
-                display: none !important;
-            }
+            #auth-section, #ev-form, #btn-exportar, .barra-filtros, #btn-logout, .actions-column, #btn-imprimir, .no-print { display: none !important; }
             #main-section { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
             .grid { display: block !important; }
             .bg-white { border: none !important; box-shadow: none !important; }
@@ -39,7 +35,7 @@
         <p id="print-date" class="text-xs text-slate-400 mt-2"></p>
     </div>
 
-    <!-- TELA DE LOGIN -->
+    <!-- TELA DE LOGIN / CADASTRO -->
     <div id="auth-section" class="min-h-screen flex flex-col md:flex-row bg-white">
         <div class="flex-1 flex flex-col justify-center px-6 py-12 sm:px-12 lg:flex-none lg:px-20 xl:px-24">
             <div class="mx-auto w-full max-w-sm lg:w-96">
@@ -49,7 +45,7 @@
                 </div>
                 <div>
                     <h2 id="auth-title" class="text-3xl font-extrabold tracking-tight text-slate-900">Bom ver você de novo!</h2>
-                    <p id="auth-subtitle" class="mt-2 text-sm text-slate-500">Entre com suas credenciais para gerenciar seus veículos.</p>
+                    <p id="auth-subtitle" class="mt-2 text-sm text-slate-500">Entre com seu e-mail para sincronizar seus veículos.</p>
                 </div>
                 <div class="mt-8">
                     <form id="auth-form" class="space-y-5">
@@ -59,19 +55,19 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Sua Senha</label>
-                            <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
+                            <input type="password" id="auth-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10">
                         </div>
-                        <button type="submit" id="btn-auth" class="w-full mt-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl shadow-md cursor-pointer">Entrar na Plataforma</button>
+                        <button type="submit" id="btn-auth" class="w-full mt-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl shadow-md cursor-pointer transition-colors">Entrar na Plataforma</button>
                     </form>
                     <div class="mt-6 text-center border-t border-slate-100 pt-6">
-                        <button id="btn-toggle-auth" class="text-sm font-medium text-slate-500 hover:text-emerald-600 transition-colors cursor-pointer">Ainda não tem acesso? <span class="text-emerald-600 underline font-semibold">Cadastre-se</span></button>
+                        <button id="btn-toggle-auth" class="text-sm font-medium text-slate-500 hover:text-emerald-600 transition-colors cursor-pointer">Ainda não tem acesso? <span id="toggle-text" class="text-emerald-600 underline font-semibold">Cadastre-se</span></button>
                     </div>
                 </div>
             </div>
         </div>
         <div class="hidden md:flex flex-1 relative bg-slate-900 overflow-hidden items-center justify-center">
             <div class="absolute inset-0 bg-gradient-to-br from-emerald-600/30 to-slate-950/90 z-10"></div>
-            <img src="https://unsplash.com" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay filter grayscale-[20%]">
+            <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=1200" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay filter grayscale-[20%]">
             <div class="relative z-20 max-w-md text-center px-6">
                 <h3 class="text-3xl font-bold text-white tracking-tight mb-2">Máxima eficiência em cada quilômetro.</h3>
                 <p class="text-slate-300 text-sm">Controle gastos, acompanhe médias e gerencie múltiplos combustíveis em um único ecossistema inteligente.</p>
@@ -111,12 +107,8 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button id="btn-imprimir" class="bg-emerald-600 text-white text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer hover:bg-emerald-700 transition-colors flex items-center gap-1.5">
-                    🖨️ Imprimir / Salvar PDF
-                </button>
-                <button id="btn-exportar" class="bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer hover:bg-slate-800 transition-colors">
-                    📥 CSV (Excel)
-                </button>
+                <button id="btn-imprimir" class="bg-emerald-600 text-white text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer hover:bg-emerald-700 transition-colors flex items-center gap-1.5"> 🖨️ Imprimir / Salvar PDF </button>
+                <button id="btn-exportar" class="bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer hover:bg-slate-800 transition-colors"> 📥 CSV (Excel) </button>
             </div>
         </div>
 
@@ -140,4 +132,320 @@
             </div>
         </div>
 
+        <!-- CONTEÚDO PRINCIPAL (FORMULÁRIO E TABELA) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <!-- FORMULÁRIO DE CADASTRO -->
+            <div id="ev-form" class="bg-white p-6 rounded-2xl shadow-xs border border-slate-100 lg:col-span-1">
+                <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span>📝</span> Registrar Abastecimento
+                </h2>
+                <form id="form-registro" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Veículo</label>
+                        <select id="reg-veiculo" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white">
+                            <option value="">Selecione um veículo...</option>
+                            <option value="Carro">🚗 Carro</option>
+                            <option value="Moto">🏍️ Moto</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Tipo de Propulsão</label>
+                        <select id="reg-tipo" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white">
+                            <option value="Combustão">⛽ Combustão (Fóssil/Flex)</option>
+                            <option value="Elétrico">⚡ Elétrico (EV)</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">KM Atual</label>
+                            <input type="number" id="reg-km" required min="0" placeholder="Ex: 45000" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label id="label-volume" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Qtd (L ou kWh)</label>
+                            <input type="number" id="reg-volume" required step="0.01" min="0.01" placeholder="Ex: 45.5" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Valor Total Investido</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-3 text-sm text-slate-400 font-medium">R$</span>
+                            <input type="number" id="reg-valor" required step="0.01" min="0" placeholder="0,00" class="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Data do Evento</label>
+                        <input type="date" id="reg-data" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer mt-2">
+                        Salvar no Histórico
+                    </button>
+                </form>
+            </div>
 
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-100 lg:col-span-2 overflow-hidden">
+                <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span>📊</span> Histórico de Abastecimentos e Cargas
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                <th class="py-3 px-4">Data</th>
+                                <th class="py-3 px-4">Veículo</th>
+                                <th class="py-3 px-4">Tipo</th>
+                                <th class="py-3 px-4">KM Atual</th>
+                                <th class="py-3 px-4">Qtd.</th>
+                                <th class="py-3 px-4">Custo Total</th>
+                                <th class="py-3 px-4 text-right actions-column">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-logs" class="text-sm divide-y divide-slate-100 text-slate-700">
+                            <tr id="linha-vazia">
+                                <td colspan="7" class="py-8 text-center text-slate-400 italic">Nenhum registro encontrado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- PROVEDOR DE VARIÁVEIS DE AMBIENTE VERCEL ---
+        const SUPABASE_URL = window.env?.SUPABASE_URL || "COLOQUE_SUA_URL_AQUI_PARA_TESTE_LOCAL";
+        const SUPABASE_KEY = window.env?.SUPABASE_KEY || "COLOQUE_SUA_KEY_AQUI_PARA_TESTE_LOCAL";
+
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // --- ESTADO GLOBAL ---
+        let usuarioLogado = JSON.parse(localStorage.getItem('ecoFrota_user')) || null;
+        let abastecimentos = [];
+        let modoAuth = 'login';
+
+        // --- ELEMENTOS DO DOM ---
+        const authSection = document.getElementById('auth-section');
+        const mainSection = document.getElementById('main-section');
+        const authForm = document.getElementById('auth-form');
+        const authTitle = document.getElementById('auth-title');
+        const authSubtitle = document.getElementById('auth-subtitle');
+        const btnAuth = document.getElementById('btn-auth');
+        const btnToggleAuth = document.getElementById('btn-toggle-auth');
+        const toggleText = document.getElementById('toggle-text');
+        const userDisplay = document.getElementById('user-display');
+        const btnLogout = document.getElementById('btn-logout');
+        const formRegistro = document.getElementById('form-registro');
+        const tabelaLogs = document.getElementById('tabela-logs');
+        const filtroMes = document.getElementById('filtro-mes');
+        const filtroVeiculo = document.getElementById('filtro-veiculo');
+
+        const cardGastoTotal = document.getElementById('card-gasto-total');
+        const cardVolumeTotal = document.getElementById('card-volume-total');
+        const cardEficienciaElec = document.getElementById('card-eficiencia-elec');
+        const cardEficienciaComb = document.getElementById('card-eficiencia-comb');
+
+        // --- GERENCIAMENTO DE CONTROLADORES DE TELA ---
+        async function checarSessao() {
+            if (usuarioLogado) {
+                authSection.classList.add('hidden');
+                mainSection.classList.remove('hidden');
+                userDisplay.innerText = `👤 ${usuarioLogado.email}`;
+                await carregarDadosDoSupabase();
+            } else {
+                authSection.classList.remove('hidden');
+                mainSection.classList.add('hidden');
+            }
+        }
+
+        btnToggleAuth.addEventListener('click', () => {
+            modoAuth = modoAuth === 'login' ? 'cadastro' : 'login';
+            if (modoAuth === 'cadastro') {
+                authTitle.innerText = 'Crie sua conta!';
+                authSubtitle.innerText = 'Utilize o e-mail de sua preferência.';
+                btnAuth.innerText = 'Acessar com Novo E-mail';
+                toggleText.innerText = 'Já quer entrar? Faça Login';
+            } else {
+                authTitle.innerText = 'Bom ver você de novo!';
+                authSubtitle.innerText = 'Entre com seu e-mail para sincronizar sua frota.';
+                btnAuth.innerText = 'Entrar na Plataforma';
+                toggleText.innerText = 'Cadastre-se';
+            }
+        });
+
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            usuarioLogado = { email };
+            localStorage.setItem('ecoFrota_user', JSON.stringify(usuarioLogado));
+            checarSessao();
+            authForm.reset();
+        });
+
+        btnLogout.addEventListener('click', () => {
+            localStorage.removeItem('ecoFrota_user');
+            usuarioLogado = null;
+            checarSessao();
+        });
+
+        // --- CONEXÃO COM O BANCO DE DADOS (SUPABASE API) ---
+        async function carregarDadosDoSupabase() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('abastecimentos')
+                    .select('*')
+                    .eq('user_email', usuarioLogado.email)
+                    .order('data', { ascending: true });
+
+                if (error) throw error;
+                abastecimentos = data || [];
+                atualizarFiltrosPeriodo();
+                renderizarPainel();
+            } catch (err) {
+                console.error("Erro Supabase Fetch:", err.message);
+            }
+        }
+
+        formRegistro.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const novoRegistro = {
+                user_email: usuarioLogado.email,
+                veiculo: document.getElementById('reg-veiculo').value,
+                tipo: document.getElementById('reg-tipo').value,
+                km: parseFloat(document.getElementById('reg-km').value),
+                volume: parseFloat(document.getElementById('reg-volume').value),
+                valor: parseFloat(document.getElementById('reg-valor').value),
+                data: document.getElementById('reg-data').value
+            };
+
+            try {
+                const { error } = await supabaseClient.from('abastecimentos').insert([novoRegistro]);
+                if (error) throw error;
+                formRegistro.reset();
+                await carregarDadosDoSupabase();
+            } catch (err) {
+                alert("Erro ao gravar dados no Supabase.");
+            }
+        });
+
+        async function deletarRegistro(id) {
+            if (confirm('Deseja remover permanentemente este registro do banco?')) {
+                try {
+                    const { error } = await supabaseClient.from('abastecimentos').delete().eq('id', id);
+                    if (error) throw error;
+                    await carregarDadosDoSupabase();
+                } catch (err) {
+                    alert("Não foi possível excluir o registro.");
+                }
+            }
+        }
+
+        // --- OPERAÇÕES MATEMÁTICAS E FILTROS ---
+        function atualizarFiltrosPeriodo() {
+            const mesesUnicos = new Set();
+            abastecimentos.forEach(log => {
+                if (log.data) {
+                    const [ano, mes] = log.data.split('-');
+                    mesesUnicos.add(`${mes}/${ano}`);
+                }
+            });
+            const valorSelecionado = filtroMes.value;
+            filtroMes.innerHTML = '<option value="todos">📅 Todo o Histórico</option>';
+            Array.from(mesesUnicos).sort().forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p; opt.innerText = p;
+                filtroMes.appendChild(opt);
+            });
+            filtroMes.value = valorSelecionado;
+        }
+
+        function calcularMediasEficiencia(logsFiltrados) {
+            let totalKMElec = 0, totalKWh = 0;
+            let totalKMComb = 0, totalLitros = 0;
+
+            logsFiltrados.forEach(logAtual => {
+                const historico = abastecimentos.filter(l => l.veiculo === logAtual.veiculo && new Date(l.data) <= new Date(logAtual.data) && l.id !== logAtual.id);
+                if (historico.length > 0) {
+                    const logAnterior = historico[historico.length - 1];
+                    const deltaKM = parseFloat(logAtual.km) - parseFloat(logAnterior.km);
+
+                    if (deltaKM > 0) {
+                        if (logAtual.tipo === 'Elétrico') {
+                            totalKMElec += deltaKM;
+                            totalKWh += parseFloat(logAtual.volume);
+                        } else {
+                            totalKMComb += deltaKM;
+                            totalLitros += parseFloat(logAtual.volume);
+                        }
+                    }
+                }
+            });
+
+            cardEficienciaElec.innerText = totalKWh > 0 ? `${(totalKMElec / totalKWh).toFixed(2)} km/kWh` : '---';
+            cardEficienciaComb.innerText = totalLitros > 0 ? `${(totalKMComb / totalLitros).toFixed(2)} km/L` : '---';
+        }
+
+        function renderizarPainel() {
+            const mesSel = filtroMes.value;
+            const veiculoSel = filtroVeiculo.value;
+            let filtrados = [...abastecimentos];
+
+            if (mesSel !== 'todos') {
+                filtrados = filtrados.filter(l => {
+                    const [ano, mes] = l.data.split('-');
+                    return `${mes}/${ano}` === mesSel;
+                });
+            }
+            if (veiculoSel !== 'todos') {
+                filtrados = filtrados.filter(l => l.veiculo === veiculoSel);
+            }
+
+            let gasto = 0, volume = 0;
+            tabelaLogs.innerHTML = '';
+
+            if (filtrados.length === 0) {
+                tabelaLogs.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 italic">Nenhum registro encontrado.</td></tr>`;
+            } else {
+                filtrados.forEach(log => {
+                    gasto += parseFloat(log.valor);
+                    volume += parseFloat(log.volume);
+                    const dt = new Date(log.data + 'T00:00:00').toLocaleDateString('pt-BR');
+                    
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 transition-colors';
+                    tr.innerHTML = `
+                        <td class="py-3.5 px-4 font-medium">${dt}</td>
+                        <td class="py-3.5 px-4">${log.veiculo === 'Carro' ? '🚗 Carro' : '🏍️ Moto'}</td>
+                        <td class="py-3.5 px-4"><span class="px-2 py-1 text-xs font-semibold rounded-full ${log.tipo === 'Elétrico' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${log.tipo}</span></td>
+                        <td class="py-3.5 px-4 font-mono">${parseInt(log.km).toLocaleString('pt-BR')} KM</td>
+                        <td class="py-3.5 px-4 font-mono">${parseFloat(log.volume).toFixed(2)} ${log.tipo === 'Elétrico' ? 'kWh' : 'L'}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-900">R$ ${parseFloat(log.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                        <td class="py-3.5 px-4 text-right actions-column"><button onclick="deletarRegistro('${log.id}')" class="text-red-500 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg text-xs cursor-pointer">Excluir</button></td>
+                    `;
+                    tabelaLogs.appendChild(tr);
+                });
+            }
+
+            cardGastoTotal.innerText = `R$ ${gasto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            cardVolumeTotal.innerText = volume.toFixed(2);
+            calcularMediasEficiencia(filtrados);
+        }
+
+        filtroMes.addEventListener('change', renderizarPainel);
+        filtroVeiculo.addEventListener('change', renderizarPainel);
+        document.getElementById('btn-imprimir').addEventListener('click', () => window.print());
+        document.getElementById('btn-exportar').addEventListener('click', () => {
+            if(!abastecimentos.length) return alert('Sem dados.');
+            let csv = "data:text/csv;charset=utf-8,Data,Veiculo,Tipo,KM,Volume,Valor
+";
+            abastecimentos.forEach(l => csv += `${l.data},${l.veiculo},${l.tipo},${l.km},${l.volume},${l.valor}
+`);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodeURI(csv));
+            link.setAttribute("download", `Relatorio_Frota.csv`);
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        });
+
+        window.onload = checarSessao;
+        window.deletarRegistro = deletarRegistro;
+    </script>
+</body>
+</html>
